@@ -6,7 +6,6 @@ Go practice repo with three parts:
 |------|------------|
 | [`go_neetcode/`](go_neetcode) | NeetCode-style algorithm problems solved in Go, each with tests |
 | [`go_awesome/gophercies/`](go_awesome/gophercies) | Solutions to the [Gophercises](https://gophercises.com) exercises |
-| [`site/`](site) | React + Vite site with interactive visualizers for some of the problems |
 
 Root module: `github.com/yurichsergey/go-algorithms` (Go 1.25).
 
@@ -52,28 +51,3 @@ go run ./cmd
 ```
 
 Exercises 07 and 08 keep local databases (`tasks.db`, `phones.db`); `*.db` files are git-ignored.
-
-## Visualizer site (`site`)
-
-React 19 + Vite app (react-router, d3, framer-motion) that lists the problems by category and, for some of them, shows a step-by-step visualizer. Problems are registered in `site/src/problems/registry.js`; a problem with `Visualizer: null` has no visualizer yet.
-
-Currently available visualizers: Two Sum, Container With Most Water.
-
-```sh
-cd site
-npm install
-npm run dev        # http://localhost:5173
-npm run build      # output in site/dist
-npm run lint       # oxlint
-```
-
-Or with Docker: `docker compose up` from `site/`.
-
-### Adding a visualizer
-
-1. Create a component under `site/src/problems/<category>/`.
-2. Import it in `registry.js` and set it as the problem's `Visualizer`.
-
-### Deployment
-
-Pushes to `main` that touch `site/**` trigger `.github/workflows/deploy-site.yml`, which builds the site and publishes it to GitHub Pages (base path `/go-algorithms/`).
