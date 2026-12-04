@@ -70,9 +70,6 @@ func main() {
 		runCtx, cancel := context.WithTimeout(signalCtx, runFor)
 		defer cancel()
 
-		ticker := time.NewTicker(every)
-		defer ticker.Stop()
-
 		poll := func(ctx context.Context) {
 			updated, err := updateRetweeters(ctx, filePath, tweetID)
 			if err != nil {
@@ -89,19 +86,7 @@ func main() {
 			os.Exit(1)
 		}
 
-		poll(runCtx) // don't wait for the first tick, poll immediately
-
-	pollingLoop:
-		for {
-			select {
-			case <-runCtx.Done():
-				// If the context is done, we exit the loop; distinguish between timeout and interrupt Ctrl+C
-				fmt.Println("Polling finished.")
-				break pollingLoop
-			case <-ticker.C:
-				poll(runCtx)
-			}
-		}
+		pollLoop(runCtx, every, poll)
 
 		interrupted = signalCtx.Err() != nil
 
@@ -119,6 +104,25 @@ func main() {
 		fmt.Printf("Picked %d winners:\n", len(winners))
 		for _, winner := range winners {
 			fmt.Println(winner)
+		}
+	}
+}
+
+func pollLoop(runCtx context.Context, every time.Duration, poll func(ctx context.Context)) {
+	ticker := time.NewTicker(every)
+	defer ticker.Stop()
+
+	poll(runCtx) // don't wait for the first tick, poll immediately
+
+pollingLoop:
+	for {
+		select {
+		case <-runCtx.Done():
+			// If the context is done, we exit the loop; distinguish between timeout and interrupt Ctrl+C
+			fmt.Println("Polling finished.")
+			break pollingLoop
+		case <-ticker.C:
+			poll(runCtx)
 		}
 	}
 }
