@@ -8,6 +8,8 @@ import (
 	"log"
 	"net/http"
 	"net/url"
+	"strconv"
+	"time"
 )
 
 type Client struct {
@@ -23,6 +25,14 @@ type response struct {
 	Meta struct {
 		NextToken string `json:"next_token"`
 	} `json:"meta"`
+}
+
+type RateLimitError struct {
+	ResetAt time.Time
+}
+
+func (e *RateLimitError) Error() string {
+	return fmt.Sprintf("rate limit exceeded, reset at %s", e.ResetAt.UTC().Format(time.RFC3339))
 }
 
 func NewClient(httpClient *http.Client, baseURL string, bearerToken string) *Client {
@@ -74,6 +84,14 @@ func (c *Client) fetchPage(ctx context.Context, tweetID string, token string) (r
 			log.Printf("error during closing response body from %s; err: %v", req.URL, err)
 		}
 	}(resp.Body)
+
+	if resp.StatusCode == http.StatusTooManyRequests {
+		resetAt, err := strconv.ParseInt(resp.Header.Get("x-rate-limit-reset"), 10, 64)
+		if err != nil {
+			resetAt = 0
+		}
+		return response{}, &RateLimitError{ResetAt: time.Unix(resetAt, 0)}
+	}
 
 	if resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices {
 		body, _ := io.ReadAll(resp.Body)

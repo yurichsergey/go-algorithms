@@ -14,6 +14,7 @@ func TestRetweets(t *testing.T) {
 	tests := []struct {
 		name            string
 		status          int
+		headers         map[string]string
 		body            string
 		want            []string
 		wantErr         bool
@@ -49,9 +50,10 @@ func TestRetweets(t *testing.T) {
 		{
 			name:            "too many requests",
 			status:          http.StatusTooManyRequests,
+			headers:         map[string]string{"x-rate-limit-reset": "1800000000"},
 			body:            `{"title":"Too Many Requests"}`,
 			wantErr:         true,
-			wantErrContains: `"title":"Too Many Requests"`,
+			wantErrContains: `rate limit exceeded, reset at 2027-01-15T08:00:00Z`,
 		},
 	}
 
@@ -80,7 +82,13 @@ func TestRetweets(t *testing.T) {
 				}
 
 				w.Header().Set("Content-Type", "application/json")
+				if tt.headers != nil {
+					for k, v := range tt.headers {
+						w.Header().Set(k, v)
+					}
+				}
 				w.WriteHeader(tt.status)
+
 				_, _ = w.Write([]byte(tt.body))
 			}))
 			defer server.Close()
