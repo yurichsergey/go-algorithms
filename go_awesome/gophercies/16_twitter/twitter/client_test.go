@@ -117,7 +117,7 @@ func TestRetweetersPagination(t *testing.T) {
 		default:
 			t.Errorf("unexpected pagination_token: %q", r.URL.Query().Get("pagination_token"))
 		}
-	}))	
+	}))
 	defer server.Close()
 
 	client := NewClient(server.Client(), server.URL, "test-token")
@@ -129,6 +129,5 @@ func TestRetweetersPagination(t *testing.T) {
 	if !slices.Equal(got, want) {
 		t.Fatalf("result of Retweeters() is not equal wanted. got = %v, want = %v", got, want)
 	}
-
 
 }
