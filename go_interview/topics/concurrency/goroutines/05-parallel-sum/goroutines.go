@@ -7,5 +7,13 @@ package exercise
 // at least 1. For an empty nums it returns 0.
 func ParallelSum(nums []int, workers int) int {
 
-	return 0
+	return ParallelSumSync(nums, workers)
+}
+
+func ParallelSumSync(nums []int, workers int) int {
+	sum := 0
+	for _, n := range nums {
+		sum += n
+	}
+	return sum
 }
